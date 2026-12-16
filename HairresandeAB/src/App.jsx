@@ -12,8 +12,8 @@ function App() {
 
   return (
     <>
-      <AddCustomer onAdd={addCustomer} />
-      <ValjFrisor customers={customers} />
+      <ValjFrisor />
+     <AddCustomer onAdd={(customer) => console.log('New customer added:', customer)} />
     </>
   )
 }

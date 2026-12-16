@@ -1,14 +1,11 @@
 import { useState } from "react";
-import Kalender from "./kalender";
-import { Bokning } from "./kopplakund";
 
 const FRISORER = ["Britt-Marie", "Ronny", "Kim", "Laila"];
 
-export default function ValjFrisor({ customers = [] }) {
+export default function ValjFrisor() {
   const [vald, setVald] = useState(FRISORER[0]);
-  const [valdKund, setValdKund] = useState(0);
 
-  // Egna bokningar för varje frisör (Bokning-objekt)
+  // Egna bokningar för varje frisör
   const [brittMarie, setBrittMarie] = useState([]);
   const [ronny, setRonny] = useState([]);
   const [kim, setKim] = useState([]);
@@ -28,12 +25,6 @@ export default function ValjFrisor({ customers = [] }) {
     Laila: setLaila,
   };
 
-  function boka(timme) {
-    const kund = customers[valdKund];
-    if (!kund) return;
-    setBokningar[vald]([...bokningar[vald], new Bokning(timme, kund)]);
-  }
-
   return (
     <div>
       <h2>Välj frisör</h2>
@@ -49,22 +40,13 @@ export default function ValjFrisor({ customers = [] }) {
         </select>
       </label>
 
-      <label style={{ marginLeft: "1rem" }}>
-        Kund
-        <select
-          value={valdKund}
-          onChange={(e) => setValdKund(Number(e.target.value))}
-        >
-          {customers.length === 0 && <option>Lägg till en kund först</option>}
-          {customers.map((kund, i) => (
-            <option key={i} value={i}>
-              {kund.name}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <Kalender frisor={vald} bokningar={bokningar[vald]} onBoka={boka} />
+      <h3>Bokningar för {vald}</h3>
+      <ul>
+        {bokningar[vald].length === 0 && <li>Inga bokningar</li>}
+        {bokningar[vald].map((bokning, i) => (
+          <li key={i}>{bokning}</li>
+        ))}
+      </ul>
     </div>
   );
 }
