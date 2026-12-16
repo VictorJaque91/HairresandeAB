@@ -19,6 +19,17 @@ export default function ValjFrisor() {
     Laila: laila,
   };
 
+  const setBokningar = {
+    "Britt-Marie": setBrittMarie,
+    Ronny: setRonny,
+    Kim: setKim,
+    Laila: setLaila,
+  };
+
+  function boka(timme) {
+    setBokningar[vald]([...bokningar[vald], timme]);
+  }
+
   return (
     <div>
       <h2>Välj frisör</h2>
@@ -34,7 +45,7 @@ export default function ValjFrisor() {
         </select>
       </label>
 
-      <Kalender frisor={vald} bokningar={bokningar[vald]} />
+      <Kalender frisor={vald} bokningar={bokningar[vald]} onBoka={boka} />
     </div>
   );
 }

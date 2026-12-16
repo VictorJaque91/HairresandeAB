@@ -10,7 +10,7 @@ function skapaTider() {
   return tider;
 }
 
-export default function Kalender({ frisor, bokningar = [] }) {
+export default function Kalender({ frisor, bokningar = [], onBoka }) {
   const tider = skapaTider();
 
   function status(timme) {
@@ -37,9 +37,11 @@ export default function Kalender({ frisor, bokningar = [] }) {
       <ul style={{ listStyle: "none", padding: 0 }}>
         {tider.map((timme) => {
           const s = status(timme);
+          const bokbar = s === "ledig" && onBoka;
           return (
             <li
               key={timme}
+              onClick={bokbar ? () => onBoka(timme) : undefined}
               style={{
                 background: farg[s],
                 color: "white",
@@ -47,10 +49,12 @@ export default function Kalender({ frisor, bokningar = [] }) {
                 borderRadius: "4px",
                 padding: "6px 10px",
                 marginBottom: "3px",
+                cursor: bokbar ? "pointer" : "default",
               }}
             >
               {String(timme).padStart(2, "0")}:00–
               {String(timme + 1).padStart(2, "0")}:00 — {text[s]}
+              {bokbar && " (klicka för att boka)"}
             </li>
           );
         })}
