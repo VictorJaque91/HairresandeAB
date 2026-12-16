@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import './App.css'
 import AddCustomer from './modules/AddCustomer'
 import ValjFrisor from './modules/valj-frisor'
