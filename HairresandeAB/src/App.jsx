@@ -5,8 +5,8 @@ import ValjFrisor from './modules/valj-frisor'
 function App() {
   return (
     <>
-      <AddCustomer onAdd={(customer) => console.log('New customer added:', customer)} />
       <ValjFrisor />
+     <AddCustomer onAdd={(customer) => console.log('New customer added:', customer)} />
     </>
   )
 }
