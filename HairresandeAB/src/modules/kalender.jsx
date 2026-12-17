@@ -104,9 +104,21 @@ export default function Kalender({
               {bokbar && " (klicka för att boka)"}
               {bokning && (
                 <div style={{ fontWeight: "normal", fontSize: "0.85em" }}>
-                  {kanAvboka
-                    ? `${bokning.kund.name} · ${bokning.behandling.namn} · ${formatTid(bokning.start)}–${formatTid(bokning.start + bokning.behandling.tid)} · ${bokning.behandling.pris} kr`
-                    : `${bokning.kund.name} · ${bokning.behandling.namn}`}
+                  {kanAvboka ? (
+                    <div className="booking-details">
+                      <strong>{bokning.kund.name}</strong>
+                      <span>{bokning.kund.email}</span>
+                      <span>{bokning.kund.phone}</span>
+                      <span>
+                        {bokning.behandling.namn} ·{" "}
+                        {formatTid(bokning.start)}–
+                        {formatTid(bokning.start + bokning.behandling.tid)} ·{" "}
+                        {bokning.behandling.pris} kr
+                      </span>
+                    </div>
+                  ) : (
+                    `${bokning.kund.name} · ${bokning.behandling.namn}`
+                  )}
                   {kanAvboka && onAvboka && (
                     <Avbokning bokning={bokning} onAvboka={onAvboka} />
                   )}
