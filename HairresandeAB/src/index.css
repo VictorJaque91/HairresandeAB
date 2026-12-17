@@ -66,6 +66,91 @@ body {
   box-sizing: border-box;
 }
 
+.booking-page,
+form {
+  width: min(900px, calc(100% - 32px));
+  margin: 16px auto;
+  text-align: left;
+}
+
+form {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.form-field {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+input,
+select,
+form button {
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font: inherit;
+  box-sizing: border-box;
+}
+
+.treatment-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.treatment-card {
+  display: grid;
+  gap: 4px;
+  padding: 14px;
+  border: 2px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text-h);
+  cursor: pointer;
+  text-align: left;
+}
+
+.treatment-card.selected {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+
+.calendar-list {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.calendar-slot {
+  min-height: 44px;
+  box-sizing: border-box;
+}
+
+.booking-message {
+  margin: 16px 0;
+  padding: 12px;
+  border-radius: 6px;
+  background: var(--accent-bg);
+  color: var(--text-h);
+  font-weight: 600;
+}
+
+@media (max-width: 600px) {
+  .calendar-list {
+    grid-template-columns: 1fr;
+  }
+}
+
 h1,
 h2 {
   font-family: var(--heading);
