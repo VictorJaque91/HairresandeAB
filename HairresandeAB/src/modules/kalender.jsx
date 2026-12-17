@@ -1,25 +1,62 @@
-const START = 8; // 08:00
-const SLUT = 17; // 17:00
-const LUNCH = 12; // 12:00–13:00
+import Avbokning from "./Avbokning";
+
+const START = 8 * 60;
+const SLUT = 17 * 60;
+const LUNCH_START = 12 * 60;
+const LUNCH_SLUT = 13 * 60;
+const INTERVALL = 30;
+
+function formatTid(minuter) {
+  const timmar = Math.floor(minuter / 60);
+  const rest = minuter % 60;
+  return `${String(timmar).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
+}
 
 function skapaTider() {
   const tider = [];
-  for (let timme = START; timme < SLUT; timme++) {
-    tider.push(timme);
+  for (let minut = START; minut < SLUT; minut += INTERVALL) {
+    tider.push(minut);
   }
   return tider;
 }
 
-export default function Kalender({ frisor, bokningar = [], onBoka }) {
+export default function Kalender({
+  frisor,
+  bokningar = [],
+  behandling,
+  onBoka,
+  onValjTid,
+  valdTid,
+  onAvboka,
+}) {
   const tider = skapaTider();
 
-  function hittaBokning(timme) {
-    return bokningar.find((b) => b.timme === timme);
+  function hittaBokning(start) {
+    return bokningar.find((bokning) => {
+      const slut = bokning.start + bokning.behandling.tid;
+      return start >= bokning.start && start < slut;
+    });
   }
 
-  function status(timme) {
-    if (timme === LUNCH) return "lunch";
-    if (hittaBokning(timme)) return "bokad";
+  function lunch(start) {
+    return start >= LUNCH_START && start < LUNCH_SLUT;
+  }
+
+  function rymmerBehandling(start) {
+    if (!behandling) return true;
+    const slut = start + behandling.tid;
+    if (lunch(start) || (slut > LUNCH_START && start < LUNCH_SLUT)) return false;
+    if (slut > SLUT) return false;
+    return !bokningar.some((bokning) => {
+      const bokningSlut = bokning.start + bokning.behandling.tid;
+      return start < bokningSlut && slut > bokning.start;
+    });
+  }
+
+  function status(start) {
+    if (lunch(start)) return "lunch";
+    if (hittaBokning(start)) return "bokad";
+    if (behandling && !rymmerBehandling(start)) return "bokad";
     return "ledig";
   }
 
@@ -37,18 +74,24 @@ export default function Kalender({ frisor, bokningar = [], onBoka }) {
 
   return (
     <div>
-      <h3>Kalender – {frisor}</h3>
-      <ul style={{ listStyle: "none", padding: 0 }}>
-        {tider.map((timme) => {
-          const s = status(timme);
-          const bokbar = s === "ledig" && onBoka;
-          const bokning = hittaBokning(timme);
+      <ul className="calendar-list">
+        {tider.map((start) => {
+          const s = status(start);
+          const bokbar = s === "ledig" && (onValjTid || onBoka);
+          const bokning = hittaBokning(start);
+          const kanAvboka = bokning && bokning.start === start;
+          const vald = valdTid === start;
           return (
             <li
-              key={timme}
-              onClick={bokbar ? () => onBoka(timme) : undefined}
+              key={start}
+              onClick={
+                bokbar
+                  ? () => (onValjTid ? onValjTid(start) : onBoka(start))
+                  : undefined
+              }
+              className="calendar-slot"
               style={{
-                background: farg[s],
+                background: vald ? "#1565c0" : farg[s],
                 color: "white",
                 fontWeight: "bold",
                 borderRadius: "4px",
@@ -57,13 +100,28 @@ export default function Kalender({ frisor, bokningar = [], onBoka }) {
                 cursor: bokbar ? "pointer" : "default",
               }}
             >
-              {String(timme).padStart(2, "0")}:00–
-              {String(timme + 1).padStart(2, "0")}:00 — {text[s]}
+              {formatTid(start)}–{formatTid(start + INTERVALL)} — {text[s]}
               {bokbar && " (klicka för att boka)"}
               {bokning && (
                 <div style={{ fontWeight: "normal", fontSize: "0.85em" }}>
-                  {bokning.kund.name} · {bokning.kund.email} ·{" "}
-                  {bokning.kund.phone}
+                  {kanAvboka ? (
+                    <div className="booking-details">
+                      <strong>{bokning.kund.name}</strong>
+                      <span>{bokning.kund.email}</span>
+                      <span>{bokning.kund.phone}</span>
+                      <span>
+                        {bokning.behandling.namn} ·{" "}
+                        {formatTid(bokning.start)}–
+                        {formatTid(bokning.start + bokning.behandling.tid)} ·{" "}
+                        {bokning.behandling.pris} kr
+                      </span>
+                    </div>
+                  ) : (
+                    `${bokning.kund.name} · ${bokning.behandling.namn}`
+                  )}
+                  {kanAvboka && onAvboka && (
+                    <Avbokning bokning={bokning} onAvboka={onAvboka} />
+                  )}
                 </div>
               )}
             </li>
