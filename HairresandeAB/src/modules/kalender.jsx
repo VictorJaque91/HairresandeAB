@@ -1,4 +1,5 @@
 import Avbokning from "./Avbokning";
+import Betalning from "./betalning";
 
 const START = 8 * 60;
 const SLUT = 17 * 60;
@@ -28,6 +29,7 @@ export default function Kalender({
   onValjTid,
   valdTid,
   onAvboka,
+  onBetalning,
 }) {
   const tider = skapaTider();
 
@@ -91,7 +93,11 @@ export default function Kalender({
               }
               className="calendar-slot"
               style={{
-                background: vald ? "#1565c0" : farg[s],
+                background: vald
+                  ? "#1565c0"
+                  : bokning?.betald
+                    ? "#e91e63"
+                    : farg[s],
                 color: "white",
                 fontWeight: "bold",
                 borderRadius: "4px",
@@ -119,8 +125,18 @@ export default function Kalender({
                   ) : (
                     `${bokning.kund.name} · ${bokning.behandling.namn}`
                   )}
-                  {kanAvboka && onAvboka && (
-                    <Avbokning bokning={bokning} onAvboka={onAvboka} />
+                  {kanAvboka && (
+                    <div className="booking-actions">
+                      {onBetalning && (
+                        <Betalning
+                          bokning={bokning}
+                          onBetalning={onBetalning}
+                        />
+                      )}
+                      {onAvboka && (
+                        <Avbokning bokning={bokning} onAvboka={onAvboka} />
+                      )}
+                    </div>
                   )}
                 </div>
               )}

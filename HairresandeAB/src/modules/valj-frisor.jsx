@@ -40,6 +40,7 @@ export default function ValjFrisor({ kunder = [], inloggadFrisor }) {
       start,
       behandling,
       kund: kunder[Number(kundIndex)],
+      betald: false,
     };
     setBokningar((tidigare) => ({
       ...tidigare,
@@ -76,6 +77,18 @@ export default function ValjFrisor({ kunder = [], inloggadFrisor }) {
     }));
     setMeddelande(
       `${bokning.behandling.namn} kl. ${formatTid(bokning.start)} har avbokats.`
+    );
+  }
+
+  function uppdateraBetalning(bokning, betald) {
+    setBokningar((tidigare) => ({
+      ...tidigare,
+      [vald]: tidigare[vald].map((item) =>
+        item.id === bokning.id ? { ...item, betald } : item
+      ),
+    }));
+    setMeddelande(
+      `${bokning.behandling.namn} markerad som ${betald ? "betald" : "obetald"}.`
     );
   }
 
@@ -140,6 +153,7 @@ export default function ValjFrisor({ kunder = [], inloggadFrisor }) {
           onValjTid={valjTid}
           valdTid={valdTid}
           onAvboka={avboka}
+          onBetalning={uppdateraBetalning}
         />
       </section>
 
