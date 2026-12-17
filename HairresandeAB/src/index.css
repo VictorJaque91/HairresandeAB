@@ -171,6 +171,73 @@ form button {
   font-weight: 700;
 }
 
+.login-page {
+  display: grid;
+  place-items: start center;
+  padding: 32px 16px;
+}
+
+.login-form {
+  width: min(420px, 100%);
+  box-sizing: border-box;
+}
+
+.login-form h1,
+.login-form p {
+  text-align: center;
+}
+
+.login-button {
+  min-height: 44px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.login-error {
+  margin: 4px 0;
+  color: #d32f2f;
+  font-weight: 700;
+}
+
+.demo-accounts {
+  margin-top: 8px;
+  text-align: left;
+  color: var(--text);
+  font-size: 0.85em;
+}
+
+.demo-accounts p {
+  margin: 4px 0;
+  text-align: left;
+}
+
+.logged-in-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(900px, calc(100% - 32px));
+  margin: 12px auto;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-sizing: border-box;
+  text-align: left;
+}
+
+.logged-in-bar button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text-h);
+  cursor: pointer;
+}
+
 @media (max-width: 600px) {
   .calendar-list {
     grid-template-columns: 1fr;
