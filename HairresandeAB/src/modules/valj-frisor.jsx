@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import Kalender from "./kalender";
 import { BEHANDLINGAR } from "./behandligar";
+import Betalningssida from "./betalningssida";
 
 const FRISORER = ["Britt-Marie", "Ronny", "Kim", "Laila"];
 
@@ -10,6 +11,7 @@ export default function ValjFrisor({ kunder = [], inloggadFrisor }) {
   const [valdBehandling, setValdBehandling] = useState("");
   const [valdTid, setValdTid] = useState(null);
   const [meddelande, setMeddelande] = useState("");
+  const [betalningId, setBetalningId] = useState(null);
   const [bokningar, setBokningar] = useState(
     Object.fromEntries(FRISORER.map((frisor) => [frisor, []]))
   );
@@ -40,6 +42,8 @@ export default function ValjFrisor({ kunder = [], inloggadFrisor }) {
       start,
       behandling,
       kund: kunder[Number(kundIndex)],
+      betald: false,
+      betalningssatt: "",
     };
     setBokningar((tidigare) => ({
       ...tidigare,
@@ -76,6 +80,64 @@ export default function ValjFrisor({ kunder = [], inloggadFrisor }) {
     }));
     setMeddelande(
       `${bokning.behandling.namn} kl. ${formatTid(bokning.start)} har avbokats.`
+    );
+  }
+
+  function uppdateraBetalning(bokning, betald) {
+    setBokningar((tidigare) => ({
+      ...tidigare,
+      [vald]: tidigare[vald].map((item) =>
+        item.id === bokning.id ? { ...item, betald } : item
+      ),
+    }));
+    setMeddelande(
+      `${bokning.behandling.namn} markerad som ${betald ? "betald" : "obetald"}.`
+    );
+  }
+
+  function uppdateraBetalningssatt(bokning, betalningssatt) {
+    setBokningar((tidigare) => ({
+      ...tidigare,
+      [vald]: tidigare[vald].map((item) =>
+        item.id === bokning.id ? { ...item, betalningssatt } : item
+      ),
+    }));
+  }
+
+  function startaBetalning(bokning) {
+    if (!bokning.betalningssatt) {
+      setMeddelande("Välj Swish eller Kort innan du betalar.");
+      return;
+    }
+    setMeddelande("");
+    setBetalningId(bokning.id);
+  }
+
+  function bekraftaBetalning() {
+    const bokning = bokningar[vald].find((item) => item.id === betalningId);
+    if (!bokning) return;
+
+    setBokningar((tidigare) => ({
+      ...tidigare,
+      [vald]: tidigare[vald].map((item) =>
+        item.id === bokning.id ? { ...item, betald: true } : item
+      ),
+    }));
+    setBetalningId(null);
+    setMeddelande(`${bokning.behandling.namn} markerad som betald.`);
+  }
+
+  const bokningAttBetala = bokningar[vald].find(
+    (item) => item.id === betalningId
+  );
+
+  if (bokningAttBetala) {
+    return (
+      <Betalningssida
+        bokning={bokningAttBetala}
+        onTillbaka={() => setBetalningId(null)}
+        onBekrafta={bekraftaBetalning}
+      />
     );
   }
 
@@ -140,6 +202,9 @@ export default function ValjFrisor({ kunder = [], inloggadFrisor }) {
           onValjTid={valjTid}
           valdTid={valdTid}
           onAvboka={avboka}
+          onBetalning={uppdateraBetalning}
+          onBetalningssatt={uppdateraBetalningssatt}
+          onBetala={startaBetalning}
         />
       </section>
 
