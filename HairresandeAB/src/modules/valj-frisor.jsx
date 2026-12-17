@@ -8,48 +8,75 @@ export default function ValjFrisor({ kunder = [] }) {
   const [vald, setVald] = useState(FRISORER[0]);
   const [kundIndex, setKundIndex] = useState("");
   const [valdBehandling, setValdBehandling] = useState("");
-  const [bokningsmeddelande, setBokningsmeddelande] = useState("");
+  const [valdTid, setValdTid] = useState(null);
+  const [meddelande, setMeddelande] = useState("");
   const [bokningar, setBokningar] = useState(
     Object.fromEntries(FRISORER.map((frisor) => [frisor, []]))
   );
 
-  const valdBehandlingData = useMemo(
-    () => BEHANDLINGAR.find((behandling) => behandling.id === valdBehandling),
+  const behandling = useMemo(
+    () => BEHANDLINGAR.find((item) => item.id === valdBehandling),
     [valdBehandling]
   );
-
-  function boka(tid) {
-    setBokningsmeddelande("");
-
-    if (kundIndex === "") {
-      setBokningsmeddelande("Välj en kund först.");
-      return;
-    }
-    if (!valdBehandlingData) {
-      setBokningsmeddelande("Välj en behandling efter att du valt tid.");
-      return;
-    }
-
-    setBokningar((tidigare) => ({
-      ...tidigare,
-      [vald]: [
-        ...tidigare[vald],
-        {
-          start: tid,
-          behandling: valdBehandlingData,
-          kund: kunder[Number(kundIndex)],
-        },
-      ],
-    }));
-    setBokningsmeddelande(
-      `${valdBehandlingData.namn} bokad hos ${vald} kl. ${formatTid(tid)}.`
-    );
-  }
 
   function formatTid(minuter) {
     const timmar = Math.floor(minuter / 60);
     const rest = minuter % 60;
     return `${String(timmar).padStart(2, "0")}:${String(rest).padStart(2, "0")}`;
+  }
+
+  function boka(start) {
+    if (kundIndex === "") {
+      setMeddelande("Välj en kund först.");
+      return;
+    }
+    if (!behandling) {
+      setMeddelande("Välj en behandling först.");
+      return;
+    }
+
+    const nyBokning = {
+      id: `${Date.now()}-${start}`,
+      start,
+      behandling,
+      kund: kunder[Number(kundIndex)],
+    };
+    setBokningar((tidigare) => ({
+      ...tidigare,
+      [vald]: [...tidigare[vald], nyBokning],
+    }));
+    const sluttid = start + behandling.tid;
+    setMeddelande(
+      `${behandling.namn} bokad hos ${vald} från kl. ${formatTid(start)} till kl. ${formatTid(sluttid)}.`
+    );
+    setValdTid(null);
+  }
+
+  function valjTid(start) {
+    setValdTid(start);
+    setMeddelande(
+      `Vald starttid: ${formatTid(start)}${
+        behandling ? ` till ${formatTid(start + behandling.tid)}` : ""
+      }.`
+    );
+  }
+
+  function bekraftaBokning() {
+    if (valdTid === null) {
+      setMeddelande("Välj en tid i kalendern först.");
+      return;
+    }
+    boka(valdTid);
+  }
+
+  function avboka(bokning) {
+    setBokningar((tidigare) => ({
+      ...tidigare,
+      [vald]: tidigare[vald].filter((item) => item.id !== bokning.id),
+    }));
+    setMeddelande(
+      `${bokning.behandling.namn} kl. ${formatTid(bokning.start)} har avbokats.`
+    );
   }
 
   return (
@@ -65,10 +92,9 @@ export default function ValjFrisor({ kunder = [] }) {
           ))}
         </select>
       </label>
-
       <label className="form-field">
         Kund
-        <select value={kundIndex} onChange={(e) => setKundIndex(e.target.value)}>
+        <select value={kundIndex} onChange={(event) => setKundIndex(event.target.value)}>
           <option value="">Välj kund</option>
           {kunder.map((kund, index) => (
             <option key={`${kund.email}-${index}`} value={index}>
@@ -79,41 +105,43 @@ export default function ValjFrisor({ kunder = [] }) {
       </label>
 
       <section>
-        <h3>1. Välj ledig tid i kalendern</h3>
-        <Kalender
-          frisor={vald}
-          bokningar={bokningar[vald]}
-          behandling={valdBehandlingData}
-          onBoka={boka}
-        />
-      </section>
-
-      <section>
-        <h3>2. Välj behandling</h3>
+        <h3>Välj behandling</h3>
         <div className="treatment-grid">
-          {BEHANDLINGAR.map((behandling) => (
+          {BEHANDLINGAR.map((item) => (
             <button
               type="button"
-              key={behandling.id}
-              className={`treatment-card ${
-                valdBehandling === behandling.id ? "selected" : ""
-              }`}
-              onClick={() => {
-                setValdBehandling(behandling.id);
-                setBokningsmeddelande("");
-              }}
+              key={item.id}
+              className={`treatment-card ${valdBehandling === item.id ? "selected" : ""}`}
+              onClick={() => setValdBehandling(item.id)}
             >
-              <strong>{behandling.namn}</strong>
-              <span>{behandling.pris} kr</span>
-              <span>{behandling.tid} min</span>
+              <strong>{item.namn}</strong>
+              <span>{item.pris} kr</span>
+              <span>{item.tid} min</span>
             </button>
           ))}
         </div>
       </section>
 
-      {bokningsmeddelande && (
-        <p className="booking-message" role="status">{bokningsmeddelande}</p>
+      <section>
+        <h3>Kalender – {vald}</h3>
+        <Kalender
+          frisor={vald}
+          bokningar={bokningar[vald]}
+          behandling={behandling}
+          onBoka={boka}
+          onValjTid={valjTid}
+          valdTid={valdTid}
+          onAvboka={avboka}
+        />
+      </section>
+
+      {valdTid !== null && (
+        <button type="button" className="confirm-button" onClick={bekraftaBokning}>
+          Bekräfta bokning kl. {formatTid(valdTid)}
+        </button>
       )}
-    </main>
+
+      {meddelande && <p className="booking-message" role="status">{meddelande}</p>}
+    </div>
   );
 }
