@@ -80,7 +80,7 @@ export default function ValjFrisor({ kunder = [], inloggadFrisor }) {
   }
 
   return (
-    <div>
+    <main className="booking-page">
       <h2>Välj frisör</h2>
 
       <label className="form-field">
@@ -150,6 +150,6 @@ export default function ValjFrisor({ kunder = [], inloggadFrisor }) {
       )}
 
       {meddelande && <p className="booking-message" role="status">{meddelande}</p>}
-    </div>
+    </main>
   );
 }
