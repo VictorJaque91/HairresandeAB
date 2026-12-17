@@ -4,8 +4,8 @@ import { BEHANDLINGAR } from "./behandligar";
 
 const FRISORER = ["Britt-Marie", "Ronny", "Kim", "Laila"];
 
-export default function ValjFrisor({ kunder = [] }) {
-  const [vald, setVald] = useState(FRISORER[0]);
+export default function ValjFrisor({ kunder = [], inloggadFrisor }) {
+  const [vald, setVald] = useState(inloggadFrisor || FRISORER[0]);
   const [kundIndex, setKundIndex] = useState("");
   const [valdBehandling, setValdBehandling] = useState("");
   const [valdTid, setValdTid] = useState(null);
@@ -83,9 +83,16 @@ export default function ValjFrisor({ kunder = [] }) {
     <div>
       <h2>Välj frisör</h2>
 
-      <label>
+      <label className="form-field">
         Frisör
-        <select value={vald} onChange={(e) => setVald(e.target.value)}>
+        <select
+          value={vald}
+          onChange={(event) => {
+            setVald(event.target.value);
+            setValdTid(null);
+            setMeddelande("");
+          }}
+        >
           {FRISORER.map((frisor) => (
             <option key={frisor} value={frisor}>
               {frisor}
