@@ -30,6 +30,8 @@ export default function Kalender({
   valdTid,
   onAvboka,
   onBetalning,
+  onBetalningssatt,
+  onBetala,
 }) {
   const tider = skapaTider();
 
@@ -131,6 +133,8 @@ export default function Kalender({
                         <Betalning
                           bokning={bokning}
                           onBetalning={onBetalning}
+                          onBetalningssatt={onBetalningssatt}
+                          onBetala={onBetala}
                         />
                       )}
                       {onAvboka && (
