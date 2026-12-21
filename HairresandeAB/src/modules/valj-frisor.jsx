@@ -2,10 +2,15 @@ import { useMemo, useState } from "react";
 import Kalender from "./kalender";
 import { BEHANDLINGAR } from "./behandligar";
 import Betalningssida from "./betalningssida";
+import AddCustomer from "./AddCustomer";
 
 const FRISORER = ["Britt-Marie", "Ronny", "Kim", "Laila"];
 
-export default function ValjFrisor({ kunder = [], inloggadFrisor }) {
+export default function ValjFrisor({
+  kunder = [],
+  inloggadFrisor,
+  onAddCustomer,
+}) {
   const [vald, setVald] = useState(inloggadFrisor || FRISORER[0]);
   const [kundIndex, setKundIndex] = useState("");
   const [valdBehandling, setValdBehandling] = useState("");
@@ -144,6 +149,7 @@ export default function ValjFrisor({ kunder = [], inloggadFrisor }) {
   return (
     <main className="booking-page">
       <h2>Välj frisör</h2>
+      <AddCustomer onAdd={onAddCustomer} />
 
       <label className="form-field">
         Frisör
