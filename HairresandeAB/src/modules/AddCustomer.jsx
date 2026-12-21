@@ -45,42 +45,52 @@ export default function AddCustomer({ onAdd }) {
   }
 
   return (
-    <form onSubmit={handleSubmit}>
-      <h2>Ny kund</h2>
+    <form className="customer-form" onSubmit={handleSubmit}>
+      <div className="customer-form-heading">
+        <h2>Ny kund</h2>
+        <p>Lägg till kunduppgifter</p>
+      </div>
 
-      <label>
-        Namn
-        <input
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          required
-        />
-      </label>
+      <div className="customer-fields">
+        <label className="customer-field">
+          Namn
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="För- och efternamn"
+            required
+          />
+        </label>
 
-      <label>
-        E-post
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-      </label>
+        <label className="customer-field">
+          E-post
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="namn@example.se"
+            required
+          />
+        </label>
 
-      <label>
-        Telefonnummer
-        <input
-          type="tel"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-          required
-        />
-      </label>
+        <label className="customer-field">
+          Telefonnummer
+          <input
+            type="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+            placeholder="070 123 45 67"
+            required
+          />
+        </label>
+      </div>
 
-      {error && <p style={{ color: "red" }}>{error}</p>}
+      {error && <p className="customer-error">{error}</p>}
 
-      <button type="submit">Lägg till kund</button>
+      <button className="customer-submit" type="submit">
+        Lägg till kund
+      </button>
     </form>
   );
 }

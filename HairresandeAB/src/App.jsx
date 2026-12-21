@@ -1,6 +1,5 @@
 import './App.css'
 import { useState } from 'react'
-import AddCustomer from './modules/AddCustomer'
 import ValjFrisor from './modules/valj-frisor'
 import Inloggning from './modules/inloggning'
 
@@ -40,8 +39,11 @@ function App() {
         <span>Inloggad som <strong>{inloggadFrisor}</strong></span>
         <button type="button" onClick={loggaUt}>Logga ut</button>
       </div>
-      <AddCustomer onAdd={addCustomer} />
-      <ValjFrisor kunder={customers} inloggadFrisor={inloggadFrisor} />
+      <ValjFrisor
+        kunder={customers}
+        inloggadFrisor={inloggadFrisor}
+        onAddCustomer={addCustomer}
+      />
     </>
   )
 }
