@@ -174,7 +174,7 @@ export default function ValjFrisor({
           <option value="">Välj kund</option>
           {kunder.map((kund, index) => (
             <option key={`${kund.email}-${index}`} value={index}>
-              {kund.name}
+              {kund.name} — {kund.email} — {kund.phone}
             </option>
           ))}
         </select>
